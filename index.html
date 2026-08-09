@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ananya &amp; Rohan — Wedding Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TO DUPLICATE FOR A NEW CLIENT
+   This is ONE file — a welcome screen and the full details page,
+   switched with JavaScript (not a link to another file), so the
+   "View Invitation" button always works, wherever this is hosted
+   or previewed.
+   Edit only the CONFIG object inside <script id="event-config">
+   near the bottom of <body> — nothing else needs to change.
+   ============================================================ */
+:root{
+  --black:#0B0A0D; --charcoal:#151318; --cream:#F6F0E4;
+  --gold:#C9A24B; --gold-light:#E8CD8A; --gold-deep:#8B6B22;
+  --line: rgba(232,205,138,0.22);
+  --accent: var(--gold); --accent-light: var(--gold-light);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--black); color:var(--cream);
+  font-family:'Work Sans', sans-serif; font-weight:300; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:'Cormorant Garamond', serif; font-weight:500; margin:0; letter-spacing:0.01em;}
+.eyebrow{font-family:'IBM Plex Mono', monospace; text-transform:uppercase; letter-spacing:0.22em; font-size:0.68rem; font-weight:500; color:var(--accent-light);}
+.wrap{max-width:760px; margin:0 auto; padding:0 24px;}
+a,button{color:inherit;}
+a:focus-visible, button:focus-visible{outline:1px solid var(--accent); outline-offset:4px;}
+::selection{background:var(--gold-deep); color:var(--cream);}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:0.035; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ WELCOME SCREEN ============ */
+#welcome-screen{
+  height:100vh; width:100vw; position:fixed; inset:0; overflow:hidden; z-index:500;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.bg-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(0.55) saturate(1.05);}
+.scrim{position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,10,13,0.55) 0%, rgba(11,10,13,0.15) 30%, rgba(11,10,13,0.2) 60%, rgba(11,10,13,0.85) 100%);}
+.mandala{position:absolute; left:50%; transform:translateX(-50%); width:340px; height:340px; opacity:0.35; pointer-events:none;}
+.mandala.top{top:-190px;} .mandala.bottom{bottom:-190px;}
+.w-content{position:relative; z-index:2; text-align:center; padding:0 28px; animation:fadeIn 1.4s ease both; font-family:'Cormorant Garamond', serif;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+.w-eyebrow{margin-bottom:18px; opacity:0.9;}
+.welcome-text{font-size:clamp(3.2rem, 14vw, 5.6rem); font-style:italic; font-weight:400; color:var(--cream); letter-spacing:0.02em; line-height:1; text-shadow:0 4px 30px rgba(0,0,0,0.4);}
+.w-names{margin-top:16px; font-size:clamp(1.1rem, 4vw, 1.5rem); color:var(--gold-light); letter-spacing:0.08em; font-weight:400; font-family:'Cormorant Garamond', serif;}
+.w-names .amp{font-style:italic; opacity:0.85;}
+.view-btn{
+  margin-top:44px; display:inline-flex; align-items:center; gap:10px; font-family:'IBM Plex Mono', monospace;
+  font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase; color:#1c1608; text-decoration:none; border:none; cursor:pointer;
+  background:linear-gradient(135deg, var(--gold-light), var(--gold) 55%, var(--gold-deep));
+  padding:16px 36px; border-radius:100px; box-shadow:0 12px 30px rgba(201,162,75,0.32);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.view-btn:hover{transform:translateY(-2px); box-shadow:0 16px 36px rgba(201,162,75,0.42);}
+.view-btn svg{transition:transform .2s ease;}
+.view-btn:hover svg{transform:translateX(3px);}
+
+/* ============ DETAILS SCREEN ============ */
+#details-screen{display:none;}
+.video-hero{position:relative; width:100%; height:78vh; min-height:420px; overflow:hidden; background:var(--charcoal);}
+.video-hero video{width:100%; height:100%; object-fit:cover; display:block;}
+.video-hero .scrim2{position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,10,13,0.15) 0%, rgba(11,10,13,0.15) 55%, rgba(11,10,13,0.95) 100%);}
+.video-hero .caption{position:absolute; left:50%; bottom:34px; transform:translateX(-50%); text-align:center; z-index:2;}
+.video-hero .caption .eyebrow{margin-bottom:8px;}
+.video-hero .caption h2{font-size:clamp(1.6rem,4vw,2.2rem); font-style:italic; color:var(--cream); font-weight:400;}
+.video-mute{position:absolute; z-index:3; top:22px; right:22px; width:40px; height:40px; border-radius:50%; border:1px solid rgba(246,240,228,0.3); background:rgba(11,10,13,0.4); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--cream);}
+.back-btn{position:absolute; z-index:3; top:22px; left:22px; width:40px; height:40px; border-radius:50%; border:1px solid rgba(246,240,228,0.3); background:rgba(11,10,13,0.4); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--cream);}
+
+.monogram{width:92px; height:92px; border-radius:50%; margin:-52px auto 0; position:relative; z-index:3; display:flex; align-items:center; justify-content:center; background:var(--black); border:1px solid var(--line);}
+.monogram::before{content:''; position:absolute; inset:6px; border-radius:50%; border:1px solid var(--line);}
+.monogram span{font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1.9rem; color:var(--accent-light); letter-spacing:0.04em;}
+
+.hero{text-align:center; padding:26px 24px 70px; position:relative;}
+.hero h1{font-size:clamp(2.6rem, 8vw, 4.6rem); line-height:1.06; font-weight:500;}
+.hero h1 .amp{font-style:italic; color:var(--accent-light); padding:0 10px; font-weight:400;}
+.divider{width:56px; height:1px; background:var(--line); margin:26px auto;}
+.hero .datebig{font-family:'IBM Plex Mono', monospace; font-size:0.92rem; letter-spacing:0.18em; color:var(--cream); opacity:0.85;}
+.hero .venuebig{margin-top:8px; color:rgba(246,240,228,0.55); font-size:0.95rem; font-style:italic; font-family:'Cormorant Garamond', serif;}
+
+.countdown{display:flex; gap:26px; margin-top:44px; justify-content:center; flex-wrap:wrap;}
+.countdown .unit{display:flex; flex-direction:column; align-items:center; min-width:56px;}
+.countdown .num{font-family:'Cormorant Garamond', serif; font-size:2.1rem; color:var(--accent-light); font-weight:500;}
+.countdown .lbl{font-family:'IBM Plex Mono', monospace; font-size:0.6rem; letter-spacing:0.14em; color:rgba(246,240,228,0.4); margin-top:4px;}
+
+.actions{display:flex; gap:16px; margin-top:48px; flex-wrap:wrap; justify-content:center;}
+.seal-btn{display:inline-flex; align-items:center; gap:10px; font-family:'Work Sans', sans-serif; font-weight:500; font-size:0.82rem; letter-spacing:0.04em; padding:15px 30px; border-radius:2px; text-decoration:none; border:1px solid transparent; cursor:pointer; transition:transform .2s ease, box-shadow .2s ease, background .2s ease; text-transform:uppercase;}
+.seal-btn:hover{transform:translateY(-2px);}
+.seal-btn.primary{background:linear-gradient(135deg, var(--gold-light), var(--gold) 55%, var(--gold-deep)); color:#1c1608; box-shadow:0 10px 26px rgba(201,162,75,0.28);}
+.seal-btn.ghost{background:transparent; color:var(--cream); border-color:var(--line);}
+.seal-btn.ghost:hover{border-color:var(--accent);}
+
+.details{padding:100px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+.section-head{text-align:center; max-width:480px; margin:0 auto 54px;}
+.section-head .eyebrow{margin-bottom:14px;}
+.section-head h2{font-size:clamp(1.8rem, 3.6vw, 2.4rem); font-style:italic; font-weight:400;}
+
+.detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line);}
+@media (max-width:560px){ .detail-grid{grid-template-columns:1fr;} }
+.detail-item{background:var(--black); padding:38px 34px;}
+.detail-item .eyebrow{margin-bottom:12px;}
+.detail-item h3{font-size:1.4rem; font-weight:500; color:var(--cream);}
+.detail-item p{margin:8px 0 0; color:rgba(246,240,228,0.5); font-size:0.88rem; font-weight:300;}
+
+.functions{padding:100px 0;}
+.func-list{display:flex; flex-direction:column; border-top:1px solid var(--line);}
+.func-item{display:grid; grid-template-columns:120px 1fr auto; align-items:center; gap:20px; padding:28px 8px; border-bottom:1px solid var(--line); transition:background .2s ease;}
+.func-item:hover{background:rgba(232,205,138,0.04);}
+@media (max-width:560px){ .func-item{grid-template-columns:1fr; gap:6px; text-align:left; padding:22px 4px;} }
+.func-day{font-family:'IBM Plex Mono', monospace; font-size:0.7rem; letter-spacing:0.1em; color:var(--accent-light);}
+.func-name{font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1.5rem; font-weight:500;}
+.func-meta{text-align:right; font-family:'IBM Plex Mono', monospace; font-size:0.68rem; color:rgba(246,240,228,0.5); letter-spacing:0.06em;}
+@media (max-width:560px){ .func-meta{text-align:left;} }
+.func-venue{display:block; margin-top:3px; color:rgba(246,240,228,0.35);}
+
+.gallery{padding:100px 0;}
+.gallery-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:3px;}
+@media (max-width:700px){ .gallery-grid{grid-template-columns:1fr 1fr;} }
+@media (max-width:460px){ .gallery-grid{grid-template-columns:1fr;} }
+.gitem{aspect-ratio:1/1; background:var(--charcoal); position:relative; overflow:hidden; cursor:pointer;}
+.gitem img, .gitem video{width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s ease, filter .4s ease; filter:grayscale(0.15) brightness(0.92);}
+.gitem:hover img, .gitem:hover video{transform:scale(1.06); filter:grayscale(0) brightness(1);}
+.gitem .playmark{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+
+.lightbox{position:fixed; inset:0; background:rgba(11,10,13,0.96); z-index:1000; display:none; align-items:center; justify-content:center; padding:24px; backdrop-filter:blur(6px);}
+.lightbox.open{display:flex;}
+.lightbox img, .lightbox video{max-width:92vw; max-height:82vh; border-radius:2px; box-shadow:0 30px 80px rgba(0,0,0,0.6);}
+.lightbox-close{position:absolute; top:26px; right:30px; background:none; border:1px solid var(--line); color:var(--cream); width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:1.1rem; line-height:1;}
+.lightbox-close:hover{border-color:var(--accent); color:var(--accent-light);}
+
+.wishes{padding:100px 0; border-top:1px solid var(--line);}
+.wish-form{display:flex; flex-direction:column; gap:14px; max-width:480px; margin:0 auto 56px;}
+.wish-form input, .wish-form textarea{background:var(--charcoal); border:1px solid var(--line); color:var(--cream); font-family:'Work Sans', sans-serif; font-size:0.92rem; font-weight:300; padding:14px 16px; border-radius:2px; resize:vertical;}
+.wish-form input::placeholder, .wish-form textarea::placeholder{color:rgba(246,240,228,0.35);}
+.wish-form input:focus, .wish-form textarea:focus{outline:1px solid var(--accent); border-color:var(--accent);}
+.wish-form button{align-self:center; margin-top:6px;}
+.wish-note{text-align:center; font-family:'IBM Plex Mono', monospace; font-size:0.62rem; letter-spacing:0.08em; color:rgba(246,240,228,0.3); max-width:420px; margin:14px auto 0;}
+.wish-list{display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line);}
+.wish-card{background:var(--black); padding:24px 28px;}
+.wish-card .wname{font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--accent-light); font-size:1.1rem;}
+.wish-card .wmsg{margin-top:8px; font-size:0.9rem; color:rgba(246,240,228,0.75); font-weight:300;}
+.wish-empty{text-align:center; color:rgba(246,240,228,0.3); font-size:0.85rem; font-style:italic; font-family:'Cormorant Garamond', serif; padding:20px 0;}
+
+footer{padding:96px 24px 70px; text-align:center;}
+footer .amp{color:var(--accent-light); font-style:italic;}
+footer h2{font-size:clamp(1.6rem,3.4vw,2.1rem); font-style:italic; font-weight:400; max-width:460px; margin:0 auto 18px;}
+footer p{max-width:400px; margin:0 auto; font-size:0.9rem; color:rgba(246,240,228,0.5); font-weight:300;}
+footer .fmeta{margin-top:44px; font-family:'IBM Plex Mono', monospace; font-size:0.62rem; letter-spacing:0.16em; color:rgba(246,240,228,0.25);}
+</style>
+</head>
+<body>
+
+<!-- ============ WELCOME SCREEN ============ -->
+<div id="welcome-screen">
+  <img class="bg-photo" id="bg-photo" src="" alt="">
+  <div class="scrim"></div>
+  <svg class="mandala top" viewBox="0 0 200 200" fill="none" stroke="#E8CD8A" stroke-width="0.6">
+    <circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="70"/><circle cx="100" cy="100" r="50"/><g id="petals-top"></g>
+  </svg>
+  <svg class="mandala bottom" viewBox="0 0 200 200" fill="none" stroke="#E8CD8A" stroke-width="0.6">
+    <circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="70"/><circle cx="100" cy="100" r="50"/><g id="petals-bottom"></g>
+  </svg>
+  <div class="w-content">
+    <div class="eyebrow w-eyebrow" id="wc-eyebrow">You're Invited</div>
+    <div class="welcome-text">Welcome</div>
+    <div class="w-names" id="wc-names">Ananya <span class="amp">&amp;</span> Rohan</div>
+    <button class="view-btn" id="wc-view-btn" type="button">
+      View Invitation
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ============ DETAILS SCREEN ============ -->
+<div id="details-screen">
+
+  <div class="video-hero">
+    <video id="hero-video" autoplay muted loop playsinline></video>
+    <div class="scrim2"></div>
+    <button class="back-btn" id="back-btn" aria-label="Back to welcome">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="video-mute" id="video-mute" aria-label="Toggle sound">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><line x1="16" y1="9" x2="21" y2="15"/><line x1="21" y1="9" x2="16" y2="15"/></svg>
+    </button>
+    <div class="caption">
+      <div class="eyebrow" id="video-eyebrow">A Little Preview</div>
+      <h2>Our Story, In Motion</h2>
+    </div>
+  </div>
+
+  <div class="monogram"><span>A&amp;R</span></div>
+
+  <header class="hero">
+    <div class="eyebrow" id="eyebrow-type">The Wedding Of</div>
+    <h1 id="couple-names">Ananya <span class="amp">&amp;</span> Rohan</h1>
+    <div class="divider"></div>
+    <div class="datebig" id="date-display">SATURDAY · 12 DECEMBER 2026 · 6:30 PM</div>
+    <div class="venuebig" id="venue-display">Taj Falaknuma Palace, Hyderabad</div>
+    <div class="countdown" id="countdown"></div>
+    <div class="actions">
+      <button class="seal-btn primary" id="save-date-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M8 2v4M16 2v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+        Save the Date
+      </button>
+      <a class="seal-btn ghost" id="maps-btn" href="#" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12.5A7 7 0 0 0 5 9.5C5 14.42 12 22 12 22Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>
+        View Location
+      </a>
+    </div>
+  </header>
+
+  <section class="details">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Details</div><h2>Join us as we begin forever</h2></div>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <div class="eyebrow">Date &amp; Time</div>
+          <h3 id="detail-datetime">12 December 2026, 6:30 PM</h3>
+          <p id="detail-datesub">Ceremony begins sharp at 7:00 PM</p>
+        </div>
+        <div class="detail-item">
+          <div class="eyebrow">Venue</div>
+          <h3 id="detail-venue">Taj Falaknuma Palace</h3>
+          <p id="detail-address">Engine Bowli, Falaknuma, Hyderabad, Telangana</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="functions">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Celebrations</div><h2>List of Functions</h2></div>
+      <div class="func-list" id="func-list"></div>
+    </div>
+  </section>
+
+  <section class="gallery">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Moments</div><h2>A few frames before the day</h2></div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <section class="wishes">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Guest Book</div><h2>Leave us your wishes</h2></div>
+      <form class="wish-form" id="wish-form">
+        <input type="text" id="wish-name" placeholder="Your name" required maxlength="60">
+        <textarea id="wish-message" placeholder="Write your wishes for the couple..." rows="3" required maxlength="300"></textarea>
+        <button type="submit" class="seal-btn primary">Send Wishes</button>
+      </form>
+      <div class="wish-note">Wishes shown here appear for you on this visit. To collect and display wishes from every guest permanently, connect this form to a free Google Form or Formspree endpoint.</div>
+      <div class="wish-list" id="wish-list"></div>
+    </div>
+  </section>
+
+  <footer>
+    <h2>With love, <span class="amp" id="footer-names">Ananya &amp; Rohan</span></h2>
+    <p id="footer-note">Your presence is the only gift we ask for. Scan, save the date, and we'll see you there.</p>
+    <div class="fmeta">MADE WITH NIMANTRAN</div>
+  </footer>
+
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
+  <div id="lightbox-content"></div>
+</div>
+
+<script id="event-config">
+/* ====================== EDIT THIS OBJECT PER CLIENT ====================== */
+const CONFIG = {
+  type: "The Wedding Of",
+  coupleNames: "Ananya & Rohan",
+  eyebrow: "You're Invited",
+  accentColor: "#C9A24B",
+  accentColorLight: "#E8CD8A",
+
+  welcomePhotoUrl: "https://images.pexels.com/photos/19734103/pexels-photo-19734103.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  heroVideoUrl: "https://videos.pexels.com/video-files/14988161/14988161-hd_1280_720_50fps.mp4", // replace with the couple's own 15–20s clip
+  videoCaptionEyebrow: "A Little Preview",
+
+  startDateTime: "2026-12-12T18:30:00",
+  endDateTime:   "2026-12-12T23:00:00",
+  timeZone: "Asia/Kolkata",
+  displayDate: "SATURDAY · 12 DECEMBER 2026 · 6:30 PM",
+  dateSubline: "Ceremony begins sharp at 7:00 PM",
+
+  venueName: "Taj Falaknuma Palace, Hyderabad",
+  venueShort: "Taj Falaknuma Palace",
+  venueAddress: "Engine Bowli, Falaknuma, Hyderabad, Telangana",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Taj+Falaknuma+Palace+Hyderabad",
+
+  footerNote: "Your presence is the only gift we ask for. Scan, save the date, and we'll see you there.",
+
+  functions: [
+    { name: "Haldi",     day: "THU · 10 DEC 2026", time: "10:00 AM", venue: "Family Residence, Banjara Hills" },
+    { name: "Sangeet",   day: "FRI · 11 DEC 2026", time: "7:00 PM",  venue: "Taj Falaknuma Palace — Lawns" },
+    { name: "Marriage",  day: "SAT · 12 DEC 2026", time: "6:30 PM",  venue: "Taj Falaknuma Palace" },
+    { name: "Reception", day: "SUN · 13 DEC 2026", time: "7:30 PM",  venue: "Taj Krishna, Hyderabad" }
+  ],
+
+  gallery: [
+    { type: "video", src: "https://videos.pexels.com/video-files/14988161/14988161-hd_1280_720_50fps.mp4" },
+    { type: "image", src: "https://images.pexels.com/photos/19734103/pexels-photo-19734103.jpeg?auto=compress&cs=tinysrgb&w=800" },
+    { type: "image", src: "https://images.pexels.com/photos/19733687/pexels-photo-19733687.jpeg?auto=compress&cs=tinysrgb&w=800" },
+    { type: "image", src: "https://images.pexels.com/photos/32986386/pexels-photo-32986386.jpeg?auto=compress&cs=tinysrgb&w=800" },
+    { type: "image", src: "https://images.pexels.com/photos/18593312/pexels-photo-18593312.jpeg?auto=compress&cs=tinysrgb&w=800" },
+    { type: "image", src: "https://images.pexels.com/photos/34479833/pexels-photo-34479833.jpeg?auto=compress&cs=tinysrgb&w=800" }
+  ]
+};
+/* =========================================================================== */
+
+document.documentElement.style.setProperty('--accent', CONFIG.accentColor);
+document.documentElement.style.setProperty('--accent-light', CONFIG.accentColorLight);
+document.title = `${CONFIG.coupleNames} — ${CONFIG.displayDate}`;
+
+const nameParts = CONFIG.coupleNames.split('&').map(s => s.trim());
+
+// Welcome screen
+document.getElementById('bg-photo').src = CONFIG.welcomePhotoUrl;
+document.getElementById('wc-eyebrow').textContent = CONFIG.eyebrow;
+document.getElementById('wc-names').innerHTML = nameParts.length === 2
+  ? `${nameParts[0]} <span class="amp">&amp;</span> ${nameParts[1]}` : CONFIG.coupleNames;
+
+function drawPetals(id, count, radius){
+  const g = document.getElementById(id);
+  let out = '';
+  for(let i=0;i<count;i++){
+    const a = (i / count) * 2 * Math.PI;
+    const x = 100 + radius*Math.cos(a);
+    const y = 100 + radius*Math.sin(a);
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.4" fill="#E8CD8A" stroke="none"/>`;
+  }
+  g.innerHTML = out;
+}
+drawPetals('petals-top', 24, 90);
+drawPetals('petals-bottom', 24, 90);
+
+// Details screen
+document.getElementById('eyebrow-type').textContent = CONFIG.type;
+document.getElementById('couple-names').innerHTML = nameParts.length === 2
+  ? `${nameParts[0]} <span class="amp">&amp;</span> ${nameParts[1]}` : CONFIG.coupleNames;
+document.getElementById('date-display').textContent = CONFIG.displayDate;
+document.getElementById('venue-display').textContent = CONFIG.venueName;
+document.getElementById('detail-datetime').textContent = CONFIG.displayDate.replace(/·/g, '').replace(/\s+/g,' ').trim();
+document.getElementById('detail-datesub').textContent = CONFIG.dateSubline;
+document.getElementById('detail-venue').textContent = CONFIG.venueShort;
+document.getElementById('detail-address').textContent = CONFIG.venueAddress;
+document.getElementById('footer-names').innerHTML = `${nameParts[0]} <span class="amp" style="color:inherit;">&amp;</span> ${nameParts[1] || ''}`;
+document.getElementById('footer-note').textContent = CONFIG.footerNote;
+document.getElementById('maps-btn').href = CONFIG.mapsUrl;
+document.getElementById('video-eyebrow').textContent = CONFIG.videoCaptionEyebrow;
+
+const heroVideo = document.getElementById('hero-video');
+heroVideo.src = CONFIG.heroVideoUrl;
+document.getElementById('video-mute').addEventListener('click', () => { heroVideo.muted = !heroVideo.muted; });
+
+// Screen switching — this is what makes "View Invitation" actually work
+const welcomeScreen = document.getElementById('welcome-screen');
+const detailsScreen = document.getElementById('details-screen');
+document.getElementById('wc-view-btn').addEventListener('click', () => {
+  welcomeScreen.style.display = 'none';
+  detailsScreen.style.display = 'block';
+  document.body.style.overflow = 'auto';
+  window.scrollTo(0,0);
+  heroVideo.play().catch(()=>{});
+});
+document.getElementById('back-btn').addEventListener('click', () => {
+  detailsScreen.style.display = 'none';
+  welcomeScreen.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+});
+
+// Functions timeline
+const funcListEl = document.getElementById('func-list');
+CONFIG.functions.forEach(f => {
+  const row = document.createElement('div');
+  row.className = 'func-item';
+  row.innerHTML = `<div class="func-day">${f.day}</div><div class="func-name">${f.name}</div><div class="func-meta">${f.time}<span class="func-venue">${f.venue}</span></div>`;
+  funcListEl.appendChild(row);
+});
+
+// Gallery + lightbox
+const galleryEl = document.getElementById('gallery-grid');
+const lightbox = document.getElementById('lightbox');
+const lightboxContent = document.getElementById('lightbox-content');
+CONFIG.gallery.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'gitem';
+  if (item.type === 'video') {
+    div.innerHTML = `<video src="${item.src}" muted loop playsinline onmouseover="this.play()" onmouseout="this.pause()"></video>
+      <div class="playmark"><svg width="34" height="34" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><circle cx="12" cy="12" r="11" fill="rgba(11,10,13,0.4)"/><path d="M10 8l6 4-6 4V8Z" fill="white"/></svg></div>`;
+  } else {
+    div.innerHTML = `<img src="${item.src}" alt="Event photo" loading="lazy">`;
+  }
+  div.addEventListener('click', () => {
+    lightboxContent.innerHTML = item.type === 'video'
+      ? `<video src="${item.src}" controls autoplay></video>` : `<img src="${item.src}" alt="Event photo">`;
+    lightbox.classList.add('open');
+  });
+  galleryEl.appendChild(div);
+});
+document.getElementById('lightbox-close').addEventListener('click', () => { lightbox.classList.remove('open'); lightboxContent.innerHTML = ''; });
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) { lightbox.classList.remove('open'); lightboxContent.innerHTML = ''; } });
+
+// Countdown
+function pad(n){ return String(n).padStart(2,'0'); }
+function renderCountdown(){
+  const target = new Date(CONFIG.startDateTime).getTime();
+  const diff = Math.max(0, target - Date.now());
+  const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('countdown').innerHTML = [[d,'DAYS'],[pad(h),'HRS'],[pad(m),'MIN'],[pad(s),'SEC']]
+    .map(([num,lbl]) => `<div class="unit"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>`).join('');
+}
+renderCountdown();
+setInterval(renderCountdown, 1000);
+
+// Save the Date -> downloadable .ics calendar file
+function toICSDate(iso){ return iso.replace(/[-:]/g, '').split('.')[0]; }
+document.getElementById('save-date-btn').addEventListener('click', () => {
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nimantran//Event//EN','BEGIN:VEVENT',
+    `UID:${Date.now()}@nimantran.example`, `DTSTAMP:${toICSDate(new Date().toISOString())}Z`,
+    `DTSTART;TZID=${CONFIG.timeZone}:${toICSDate(CONFIG.startDateTime)}`,
+    `DTEND;TZID=${CONFIG.timeZone}:${toICSDate(CONFIG.endDateTime)}`,
+    `SUMMARY:${CONFIG.coupleNames} — ${CONFIG.type}`, `LOCATION:${CONFIG.venueName}`,
+    `DESCRIPTION:${CONFIG.footerNote}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${CONFIG.coupleNames.replace(/[^a-z0-9]+/gi,'-')}.ics`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+});
+
+// Wishes wall — in-memory for this visit; see note above form for making it permanent
+let wishes = [];
+const wishListEl = document.getElementById('wish-list');
+function renderWishes(){
+  if (wishes.length === 0){ wishListEl.innerHTML = '<div class="wish-empty">Be the first to leave a wish for the couple.</div>'; return; }
+  wishListEl.innerHTML = wishes.slice().reverse().map(w => `<div class="wish-card"><div class="wname">${w.name}</div><div class="wmsg">${w.message}</div></div>`).join('');
+}
+function escapeHTML(str){ const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+document.getElementById('wish-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nameEl = document.getElementById('wish-name');
+  const msgEl = document.getElementById('wish-message');
+  const name = escapeHTML(nameEl.value.trim());
+  const message = escapeHTML(msgEl.value.trim());
+  if (!name || !message) return;
+  wishes.push({ name, message });
+  renderWishes();
+  nameEl.value = ''; msgEl.value = '';
+});
+renderWishes();
+</script>
+</body>
+</html>
